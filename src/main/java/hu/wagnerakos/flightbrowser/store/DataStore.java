@@ -67,6 +67,10 @@ public class DataStore {
         return airlineCatalog.getPage(pageable);
     }
 
+    public AirlineDto getAirlineById(String id) {
+        return airlineCatalog.itemsById().get(id);
+    }
+
     public Page<CityDto> getCities(Pageable pageable) {
         return cityCatalog.getPage(pageable);
     }

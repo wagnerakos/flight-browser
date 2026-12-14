@@ -1,0 +1,69 @@
+@if (airlineResource.hasValue()) {
+  <a matButton="tonal" routerLink="/airlines">Vissza</a>
+  <h1>{{airlineResource.value().name}} járatai</h1>
+} @else if (!airlineResource.isLoading()) {
+  <h1>Járatok</h1>
+}
+
+<mat-form-field class="city-filter">
+  <mat-label>Indulás</mat-label>
+  <mat-select [(value)]="selectedDepartureCityId" (selectionChange)="resetPageIndex()">
+    <mat-option [value]="undefined">-</mat-option>
+    @if (citiesResource.hasValue()) {
+      @for (city of citiesResource.value(); track city.id) {
+        <mat-option [value]="city.id">{{city.name}}</mat-option>
+      }
+    }
+  </mat-select>
+</mat-form-field>
+
+<mat-form-field class="city-filter">
+  <mat-label>Érkezés</mat-label>
+  <mat-select [(value)]="selectedDestinationCityId" (selectionChange)="resetPageIndex()">
+    <mat-option [value]="undefined">-</mat-option>
+    @if (citiesResource.hasValue()) {
+      @for (city of citiesResource.value(); track city.id) {
+        <mat-option [value]="city.id">{{city.name}}</mat-option>
+      }
+    }
+  </mat-select>
+</mat-form-field>
+
+<div class="table-container">
+  @if (flightsPageResource.isLoading()) {
+    <mat-spinner/>
+  } @else if (flightsPageResource.hasValue()) {
+    <mat-table [dataSource]="flightsPageResource.value().content">
+      <ng-container matColumnDef="departureCity">
+        <mat-header-cell *matHeaderCellDef>Indulás</mat-header-cell>
+        <mat-cell *matCellDef="let element">{{element.departureCity.name}}</mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="destinationCity">
+        <mat-header-cell *matHeaderCellDef>Érkezés</mat-header-cell>
+        <mat-cell *matCellDef="let element">{{element.destinationCity.name}}</mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="airline">
+        <mat-header-cell *matHeaderCellDef>Légitársaság</mat-header-cell>
+        <mat-cell *matCellDef="let element">{{element.airline.name}}</mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="durationMinute">
+        <mat-header-cell *matHeaderCellDef>Időtartam</mat-header-cell>
+        <mat-cell *matCellDef="let element">{{element.durationMinute | durationDisplayPipe}}</mat-cell>
+      </ng-container>
+      <ng-container matColumnDef="distanceKm">
+        <mat-header-cell *matHeaderCellDef>Távolság</mat-header-cell>
+        <mat-cell *matCellDef="let element">{{element.distanceKm}} km</mat-cell>
+      </ng-container>
+
+      <mat-header-row *matHeaderRowDef="columns"></mat-header-row>
+      <mat-row *matRowDef="let row; columns: columns;"></mat-row>
+    </mat-table>
+
+    <mat-paginator [length]="flightsPageResource.value().page.totalElements"
+                   [pageIndex]="flightsPageResource.value().page.number"
+                   [pageSize]="pageSize()"
+                   [pageSizeOptions]="[10, 50, 100]"
+                   (page)="handlePageEvent($event)">
+    </mat-paginator>
+  }
+</div>

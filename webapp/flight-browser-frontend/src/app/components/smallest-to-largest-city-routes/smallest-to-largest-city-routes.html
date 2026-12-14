@@ -1,0 +1,59 @@
+<h1>Legkisebb-legnagyobb város utazás</h1>
+
+@if (smallestToLargestCityRoutesResource.isLoading()) {
+  <mat-spinner/>
+} @else if (smallestToLargestCityRoutesResource.hasValue()) {
+  <div class="indent">
+    <div class="city-details">
+      <b>Legkisebb város: </b>
+      <span>{{smallestToLargestCityRoutesResource.value().smallestCity.name}}, {{smallestToLargestCityRoutesResource.value().smallestCity.population}} lakos</span>
+    </div>
+    <div class="city-details">
+      <b>Legnagyobb város: </b>
+      <span>{{smallestToLargestCityRoutesResource.value().largestCity.name}}, {{smallestToLargestCityRoutesResource.value().largestCity.population}} lakos</span>
+    </div>
+  </div>
+
+  <h2>Legrövidebb út:</h2>
+  <div class="indent">
+    <mat-accordion displayMode="flat">
+      @for (route of smallestToLargestCityRoutesResource.value().specificAirlineRoutes; track route.specificAirline.id) {
+        <ng-container *ngTemplateOutlet="routeInfo; context: { route }"></ng-container>
+      }
+      <ng-container *ngTemplateOutlet="routeInfo; context: { route: smallestToLargestCityRoutesResource.value().mixedAirlineRoute }"></ng-container>
+    </mat-accordion>
+  </div>
+}
+
+<ng-template #routeInfo let-route="route">
+  <mat-expansion-panel [disabled]="!route.flightChain?.length" togglePosition="before">
+    <mat-expansion-panel-header>
+      <mat-panel-title>{{route.specificAirline ? route.specificAirline.name : 'Bármely légitársasággal'}}</mat-panel-title>
+      <mat-panel-description>
+        @if (route.flightChain?.length) {
+          <span>{{route.sumDistanceKm}} km, {{route.sumDurationMinute | durationDisplayPipe}}</span>
+        } @else {
+          <span>Nincs útvonal.</span>
+        }
+      </mat-panel-description>
+    </mat-expansion-panel-header>
+    <div class="route-panel-content">
+      @if (route.flightChain?.length) {
+        <span>{{route.flightChain[0].departureCity.name}}</span>
+        @for (flight of route.flightChain; track flight.id) {
+          <div class="route-step-details">
+            {{route.specificAirline ? '' : (flight.airline.name + ' - ')}}
+            {{flight.distanceKm}} km, {{flight.durationMinute | durationDisplayPipe}}
+          </div>
+          <span>{{flight.destinationCity.name}}</span>
+        }
+        <div class="route-summary">
+          <b>Összesen: </b>
+          <span>{{route.sumDistanceKm}} km, {{route.sumDurationMinute | durationDisplayPipe}}</span>
+        </div>
+      } @else {
+        <span>Nincs útvonal.</span>
+      }
+    </div>
+  </mat-expansion-panel>
+</ng-template>

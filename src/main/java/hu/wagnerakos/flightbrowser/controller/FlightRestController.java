@@ -1,5 +1,6 @@
 package hu.wagnerakos.flightbrowser.controller;
 
+import hu.wagnerakos.flightbrowser.config.AppConstants;
 import hu.wagnerakos.flightbrowser.dto.FlightDto;
 import hu.wagnerakos.flightbrowser.dto.SmallestToLargestCityRoutesDto;
 import hu.wagnerakos.flightbrowser.store.DataStore;
@@ -14,7 +15,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/flights")
+@RequestMapping(AppConstants.API_ROOT + "/flights")
 public class FlightRestController {
 
     private final DataStore dataStore;

@@ -7,6 +7,7 @@ import {
 } from './components/smallest-to-largest-city-routes/smallest-to-largest-city-routes';
 
 export const routes: Routes = [
+  { path: '', redirectTo: 'airlines', pathMatch: 'full' },
   { path: 'airlines', component: AirlinesTable },
   { path: 'airlines/:airlineId/flights', component: FlightsTable },
   { path: 'cities', component: CitiesTable },

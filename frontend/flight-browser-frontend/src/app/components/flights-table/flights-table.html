@@ -7,26 +7,34 @@
 
 <mat-form-field class="city-filter">
   <mat-label>Indulás</mat-label>
-  <mat-select [(value)]="selectedDepartureCityId" (selectionChange)="resetPageIndex()">
+  <input type="text"
+         matInput
+         #departureCityInput
+         [value]="selectedDepartureCity()?.name ?? ''"
+         (input)="departureCityInputText.set(departureCityInput.value)"
+         [matAutocomplete]="departureCityAutoComplete">
+  <mat-autocomplete #departureCityAutoComplete="matAutocomplete" (optionSelected)="departureCitySelected($event)">
     <mat-option [value]="undefined">-</mat-option>
-    @if (citiesResource.hasValue()) {
-      @for (city of citiesResource.value(); track city.id) {
-        <mat-option [value]="city.id">{{city.name}}</mat-option>
-      }
+    @for (city of filteredDepartureCities(); track city.id) {
+      <mat-option [value]="city">{{city.name}}</mat-option>
     }
-  </mat-select>
+  </mat-autocomplete>
 </mat-form-field>
 
 <mat-form-field class="city-filter">
   <mat-label>Érkezés</mat-label>
-  <mat-select [(value)]="selectedDestinationCityId" (selectionChange)="resetPageIndex()">
+  <input type="text"
+         matInput
+         #destinationCityInput
+         [value]="selectedDestinationCity()?.name ?? ''"
+         (input)="destinationCityInputText.set(destinationCityInput.value)"
+         [matAutocomplete]="destinationCityAutoComplete">
+  <mat-autocomplete #destinationCityAutoComplete="matAutocomplete" (optionSelected)="destinationCitySelected($event)">
     <mat-option [value]="undefined">-</mat-option>
-    @if (citiesResource.hasValue()) {
-      @for (city of citiesResource.value(); track city.id) {
-        <mat-option [value]="city.id">{{city.name}}</mat-option>
-      }
+    @for (city of filteredDestinationCities(); track city.id) {
+      <mat-option [value]="city">{{city.name}}</mat-option>
     }
-  </mat-select>
+  </mat-autocomplete>
 </mat-form-field>
 
 <div class="table-container">

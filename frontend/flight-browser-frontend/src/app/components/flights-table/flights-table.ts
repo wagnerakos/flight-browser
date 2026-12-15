@@ -1,12 +1,13 @@
-import {Component, input, signal} from '@angular/core';
+import {Component, computed, input, signal} from '@angular/core';
 import {httpResource} from '@angular/common/http';
 import {RouterLink} from '@angular/router';
 import {MatProgressSpinner} from '@angular/material/progress-spinner';
 import {MatTableModule} from '@angular/material/table';
 import {MatPaginator, PageEvent} from '@angular/material/paginator';
-import {MatFormField, MatLabel} from '@angular/material/input';
-import {MatOption, MatSelect} from '@angular/material/select';
+import {MatFormField, MatInput, MatLabel} from '@angular/material/input';
+import {MatOption} from '@angular/material/select';
 import {MatButton} from '@angular/material/button';
+import {MatAutocompleteModule, MatAutocompleteSelectedEvent} from '@angular/material/autocomplete';
 import {environment} from '../../../environments/environment';
 import {PageDto} from '../../model/page-dto';
 import {FlightDto} from '../../model/flight-dto';
@@ -22,10 +23,11 @@ import {DurationDisplayPipePipe} from '../../pipes/duration-display-pipe-pipe';
     MatPaginator,
     MatFormField,
     MatLabel,
-    MatSelect,
     MatOption,
     MatButton,
-    DurationDisplayPipePipe
+    DurationDisplayPipePipe,
+    MatAutocompleteModule,
+    MatInput
   ],
   selector: 'app-flights-table',
   styleUrl: './flights-table.scss',
@@ -41,13 +43,21 @@ export class FlightsTable {
       `page=${this.pageIndex()}` +
       `&size=${this.pageSize()}` +
       `&airlineId=${this.airlineId() ?? ''}` +
-      `&departureCityId=${this.selectedDepartureCityId() ?? ''}` +
-      `&destinationCityId=${this.selectedDestinationCityId() ?? ''}`
+      `&departureCityId=${this.selectedDepartureCity()?.id ?? ''}` +
+      `&destinationCityId=${this.selectedDestinationCity()?.id ?? ''}`
   );
-  selectedDepartureCityId = signal<string | undefined>(undefined);
-  selectedDestinationCityId = signal<string | undefined>(undefined);
+
+  selectedDepartureCity = signal<CityDto | undefined>(undefined);
+  selectedDestinationCity = signal<CityDto | undefined>(undefined);
   pageIndex = signal(0);
   pageSize = signal(10);
+
+  departureCityInputText = signal('');
+  filteredDepartureCities = computed<CityDto[]>(() => this.filterCities(this.departureCityInputText().toLowerCase()));
+
+  destinationCityInputText = signal('');
+  filteredDestinationCities = computed<CityDto[]>(() => this.filterCities(this.destinationCityInputText().toLowerCase()));
+
   columns = ['departureCity', 'destinationCity', 'airline', 'durationMinute', 'distanceKm'];
 
   handlePageEvent(pageEvent: PageEvent): void {
@@ -55,7 +65,23 @@ export class FlightsTable {
     this.pageSize.set(pageEvent.pageSize);
   }
 
-  resetPageIndex(): void {
+  departureCitySelected(event: MatAutocompleteSelectedEvent): void {
+    this.selectedDepartureCity.set(event.option.value as CityDto);
     this.pageIndex.set(0);
+  }
+
+  destinationCitySelected(event: MatAutocompleteSelectedEvent): void {
+    this.selectedDestinationCity.set(event.option.value as CityDto);
+    this.pageIndex.set(0);
+  }
+
+  private filterCities(filterValue: string): CityDto[] {
+    if (this.citiesResource.hasValue()) {
+      return filterValue
+        ? this.citiesResource.value().filter(city => city.name.toLowerCase().startsWith(filterValue))
+        : this.citiesResource.value();
+    } else {
+      return [];
+    }
   }
 }

@@ -1,4 +1,4 @@
-import {Component, computed, input, signal} from '@angular/core';
+import {Component, computed, ElementRef, input, signal, viewChild} from '@angular/core';
 import {httpResource} from '@angular/common/http';
 import {RouterLink} from '@angular/router';
 import {MatProgressSpinner} from '@angular/material/progress-spinner';
@@ -52,9 +52,11 @@ export class FlightsTable {
   pageIndex = signal(0);
   pageSize = signal(10);
 
+  departureCityInput = viewChild.required<ElementRef<HTMLInputElement>>('departureCityInput');
   departureCityInputText = signal('');
   filteredDepartureCities = computed<CityDto[]>(() => this.filterCities(this.departureCityInputText().toLowerCase()));
 
+  destinationCityInput = viewChild.required<ElementRef<HTMLInputElement>>('destinationCityInput');
   destinationCityInputText = signal('');
   filteredDestinationCities = computed<CityDto[]>(() => this.filterCities(this.destinationCityInputText().toLowerCase()));
 
@@ -66,12 +68,20 @@ export class FlightsTable {
   }
 
   departureCitySelected(event: MatAutocompleteSelectedEvent): void {
-    this.selectedDepartureCity.set(event.option.value as CityDto);
+    const selectedCity = event.option.value as CityDto;
+    this.selectedDepartureCity.set(selectedCity);
+    this.departureCityInput().nativeElement.value = selectedCity?.name ?? '';
+    // a szűrést megszüntetjük, a listát lenyitva újra minden elem látszódjon.
+    this.departureCityInputText.set('')
     this.pageIndex.set(0);
   }
 
   destinationCitySelected(event: MatAutocompleteSelectedEvent): void {
-    this.selectedDestinationCity.set(event.option.value as CityDto);
+    const selectedCity = event.option.value as CityDto;
+    this.selectedDestinationCity.set(selectedCity);
+    this.destinationCityInput().nativeElement.value = selectedCity?.name ?? '';
+    // a szűrést megszüntetjük, a listát lenyitva újra minden elem látszódjon.
+    this.destinationCityInputText.set('')
     this.pageIndex.set(0);
   }
 
